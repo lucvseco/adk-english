@@ -1,0 +1,49 @@
+1 - O deploy precisa ser feito no GCP, através do editor do cloud shell
+2 - O comando de deploy precisa ser executado da pasta anterior a pasta do agente
+3 - Na pasta do agente, também precisa haver o arquivo requirements.txt
+4 - Os arquivos obrigatórios são "__init__.py", "agent.py" e .env, contendo esta linha: GOOGLE_GENAI_USE_VERTEXAI=true
+5 - No .env não pode haver "GOOGLE_API_KEY = xxxxxxxx"
+
+## Agente: English Evaluator (creator_agent) ##
+
+Este agente avalia a proficiência em inglês de candidatos.
+Ele recebe textos (puro, PDF base64, DOCX base64) e/ou áudios,
+e retorna uma avaliação estruturada no padrão CEFR com:
+- Nota global (0-100)
+- Nível CEFR (A1-C2)
+- 4 competências: Pronúncia, Gramática, Vocabulário, Coesão
+- Pontos fortes e fracos do candidato
+
+### Tools disponíveis ###
+- extract_text_from_pdf: Extrai texto de PDFs em base64
+- extract_text_from_docx: Extrai texto de DOCX em base64
+
+### Sub-agentes ###
+- file_processor: Processa documentos e extrai texto
+- english_evaluator (root): Orquestra o fluxo e faz a avaliação
+
+## Comando de deploy ##
+
+PROJECT_ID="XXXX"
+LOCATION_ID="us-central1"
+
+adk deploy agent_engine \
+  --project="$PROJECT_ID" \
+  --region="$LOCATION_ID" \
+  --display_name="english-evaluator-agent" \
+  creator_agent
+
+  Obs:
+    --display_name="english-evaluator-agent" \ ## Nome do agente no agent-engine
+  creator_agent ## Nome da pasta do agente no projeto do deploy
+
+## Testar localmente ##
+
+# Instalar dependências
+pip install -r creator_agent/requirements.txt
+
+# Rodar o agente localmente (interface web)
+adk web creator_agent
+
+# Ou rodar via terminal
+adk run creator_agent
